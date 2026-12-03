@@ -10,4 +10,10 @@ cd /opt/cbmi
 python /opt/cbmi/manage.py makemigrations
 python /opt/cbmi/manage.py migrate
 
+# gunicorn does not serve static files; nginx serves /static/ straight from
+# /opt/cbmi/static. Put the admin's files of the installed Django there.
+ADMIN_STATIC=$(python -c "import os, django.contrib.admin as a; print(os.path.join(os.path.dirname(a.__file__), 'static', 'admin'))")
+rm -rf /opt/cbmi/static/admin
+cp -r "$ADMIN_STATIC" /opt/cbmi/static/admin
+
 exec gunicorn -w $NUM_WORKERS --bind=$ADDRESS --log-level=debug cbmi.wsgi:application
