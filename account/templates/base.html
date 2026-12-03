@@ -20,6 +20,9 @@
     <link href="{% static 'c-base-bootstrap/css/cyborg.min.css' %}" rel="stylesheet">
     <link href="{% static 'c-base-bootstrap/css/bootstrap.custom.css' %}" rel="stylesheet">
     <link href="{% static 'c-base-bootstrap/css/glyphicons.css' %}" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/c-base-amber.css' %}" rel="stylesheet">
+    {# in <head> without defer: sets the stored colour variant before the page is painted #}
+    <script src="{% static 'c-base-bootstrap/js/c-base-theme.js' %}"></script>
     <style>
         body {
             padding-top: 70px; /* room for the fixed navbar */
@@ -27,6 +30,36 @@
         .navbar-brand img {
             height: 26px;
             margin-right: 8px;
+        }
+        .navbar button.nav-link {
+            background: none;
+            border: 0;
+        }
+        /* amber variant: parts the theme's c-base-amber.css does not cover */
+        [data-cbase-theme="amber"] .nav-tabs {
+            --bs-nav-tabs-border-color: var(--cbase-amber-dim);
+            --bs-nav-tabs-link-hover-border-color: var(--cbase-amber-dim);
+        }
+        [data-cbase-theme="amber"] .nav-tabs .nav-link {
+            color: var(--cbase-amber);
+        }
+        [data-cbase-theme="amber"] .nav-tabs .nav-link:hover {
+            color: var(--cbase-amber-bright);
+            background-color: rgba(255, 136, 0, 0.12);
+        }
+        [data-cbase-theme="amber"] .nav-tabs .nav-link.active {
+            color: #000;
+            background-color: var(--cbase-amber);
+            border-color: var(--cbase-amber);
+        }
+        [data-cbase-theme="amber"] .alert-info {
+            color: var(--cbase-amber-bright);
+            background: rgba(255, 136, 0, 0.12);
+            border-color: var(--cbase-amber-deep);
+        }
+        [data-cbase-theme="amber"] .badge.text-bg-info {
+            color: #000 !important;
+            background-color: var(--cbase-amber-light) !important;
         }
         .asteriskField {
             color: #ff1111;
@@ -65,6 +98,11 @@
                         </span>
                     </li>
                 {% endif %}
+                <li class="nav-item">
+                    <button type="button" class="nav-link" data-cbase-theme-toggle
+                            title="{% trans "switch the colour variant" %}">{% trans "colour:" %}
+                        <span class="cbase-if-default">{% trans "blue" %}</span><span class="cbase-if-amber">{% trans "amber" %}</span></button>
+                </li>
                 <li class="nav-item"><a class="nav-link" href="https://github.com/c-base/cbmi/issues">Bugs/Issues</a></li>
                 {% if request.user.is_authenticated %}
                     <li class="nav-item"><a class="nav-link" href="/account/logout/">Logout</a></li>

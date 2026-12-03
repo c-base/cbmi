@@ -534,6 +534,22 @@ msgstr "Deine neue Passwort wurde gespeichert. Vielen Dank!"
 msgid "The password for %s was changed. Thank you!"
 msgstr "Das Passwort für %s wurde gespeichert. Danke!"
 
+#: templates/base.html
+msgid "switch the colour variant"
+msgstr "Farbvariante umschalten"
+
+#: templates/base.html
+msgid "colour:"
+msgstr "Farbe:"
+
+#: templates/base.html
+msgid "blue"
+msgstr "blau"
+
+#: templates/base.html
+msgid "amber"
+msgstr "amber"
+
 #~ msgid "Name:"
 #~ msgstr "Name:"
 
