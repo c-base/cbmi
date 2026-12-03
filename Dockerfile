@@ -1,8 +1,8 @@
-FROM python:3.6
+FROM python:3.13
 
 VOLUME /opt/cbmi
 
-RUN apt-get update && apt-get install -y libsasl2-dev python-dev libldap2-dev libssl-dev
+RUN apt-get update && apt-get install -y libsasl2-dev python3-dev libldap2-dev libssl-dev
 
 ADD requirements.txt /requirements.txt
 RUN pip install --upgrade -r /requirements.txt
