@@ -2,13 +2,13 @@
 
 {% block container %}
         <div class="row">
-            <div class="span12">
+            <div class="col-12">
             <h2>members of {{ group.name }}</h2>
                 <div class="alert alert-info">
                     diese liste enth&auml;lt nur gruppenmitglieder, die sich mindestens einmal angemeldet haben.
                 </div>
                 {% for u in group.user_set.all %}
-                    <label class="label label-info">{{ u }}</label>
+                    <span class="badge text-bg-info">{{ u }}</span>
                 {% endfor %}
             </div>
         </div>

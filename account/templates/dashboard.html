@@ -2,25 +2,25 @@
 
 {% block container %}
         <div class="row">
-            <div class="span12">
+            <div class="col-12">
                 <h2>{{ request.user.username }}</h2>
                 {% for g in request.user.groups.all %}
                     {% if g.name == "ceymaster" %}
-                        <badge class="badge badge-important">
+                        <span class="badge text-bg-danger">
                             {{ g }}
-                        </badge>
+                        </span>
                     {% elif "cey" in g.name %}
-                        <badge class="badge badge-warning">
+                        <span class="badge text-bg-warning">
                             {{ g }}
-                        </badge>
+                        </span>
                     {% elif g.name == "ldap_admins" %}
-                        <badge class="badge badge-success">
+                        <span class="badge text-bg-success">
                             {{ g }}
-                        </badge>
+                        </span>
                     {% else %}
-                        <badge class="badge">
+                        <span class="badge text-bg-secondary">
                             {{ g }}
-                        </badge>
+                        </span>
                     {% endif %}
                     <br />
                 {% empty %}

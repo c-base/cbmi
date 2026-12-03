@@ -1,3 +1,4 @@
 [submodule "static/c-base-bootstrap"]
 	path = static/c-base-bootstrap
 	url = https://github.com/c-base/c-base-bootstrap.git
+	branch = bootstrap5

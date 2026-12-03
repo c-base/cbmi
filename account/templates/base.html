@@ -17,38 +17,27 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <link href="/static/c-base-bootstrap/css/bootstrap.css" rel="stylesheet">
-    <link href="/static/c-base-bootstrap/css/bootstrap-responsive.css" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/cyborg.min.css' %}" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/bootstrap.custom.css' %}" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/glyphicons.css' %}" rel="stylesheet">
     <style>
         body {
-            padding-top: 60px; /* 60px to make the container go all the way to the bottom of the topbar */
+            padding-top: 70px; /* room for the fixed navbar */
         }
-		@media (max-width: 979px) {
-			body {
-				padding-top: 0 !important;
-			}
-		}
-		@media (max-device-width: 480px) {
-			.brand img {
-				padding-top: 4px;
-				width: 47px;
-				height: 13px;
-			}
-			.navbar .brand {
-				font-size: 18px;
-				line-height: 20px;
-			}
-		} 
-		
+        .navbar-brand img {
+            height: 26px;
+            margin-right: 8px;
+        }
         .asteriskField {
             color: #ff1111;
             margin-left: 3px;
         }
-        .formRequired {
-            margin-top: 0px;
+        /* keep form inputs from stretching across the whole page */
+        .cbmi-form {
+            max-width: 36rem;
         }
-        a.brandtext {
-            margin-top: 10px;
+        .cbmi-form > .btn {
+            align-self: flex-start;
         }
     </style>
     <!-- link rel="shortcut icon" href="{{ STATIC_URL }}ico/favicon.ico" -->
@@ -58,111 +47,96 @@
     <link rel="apple-touch-icon-precomposed" href="../assets/ico/apple-touch-icon-57-precomposed.png" -->
 </head>
 <body>
-<div class="navbar navbar-inverse navbar-fixed-top">
-    <div class="navbar-inner">
-        <div class="container">
-            <a class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse">
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-            </a>
-            <span class="brand"><a href="/"><img style="margin-top: -10px;"
-                src="{%  static 'img/logo.gif' %}" /></a>
-                <a href="/">{% trans "member interface" %}</a>
-            </span>
-            <div class="nav-collapse collapse">
-                <ul class="nav nav-collapse collapse pull-right">
-                        <li><a href="https://github.com/c-base/cbmi/issues">Bugs/Issues</a></li>
-                    {% if request.user.is_authenticated %}
-                        <li><a href="/account/logout/">Logout</a></li>
-                    {% else %}
-                        <li><a href="/account/login/">Login</a></li>
-                    {% endif %}
-                </ul>
+<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/"><img src="{% static 'img/logo.gif' %}" alt="c-base"
+            />{% trans "member interface" %}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-main"
+                aria-controls="navbar-main" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="navbar-main" class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
                 {% if request.user.is_authenticated %}
-                <p class="navbar-text pull-right">
-                    <i class="icon icon-user icon-white"></i>
-                    {{ user.username }}
-                </p>
+                    <li class="nav-item">
+                        <span class="navbar-text d-block me-md-3">
+                            <span class="glyphicon glyphicon-user"></span>
+                            {{ user.username }}
+                        </span>
+                    </li>
                 {% endif %}
-            </div>
-            <!--/.nav-collapse -->
+                <li class="nav-item"><a class="nav-link" href="https://github.com/c-base/cbmi/issues">Bugs/Issues</a></li>
+                {% if request.user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="/account/logout/">Logout</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="/account/login/">Login</a></li>
+                {% endif %}
+            </ul>
         </div>
     </div>
-</div>
+</nav>
 {% block mainnav %}
     {% if request.user.is_authenticated and navigation %}
         {#% include "navigation.html" %#}
     {% endif %}
 {% endblock mainnav %}
-<br/>
 {% block body %}
     <div class="container">
     {% block container %}
         <div class="row">
-            <div class="span8">
-                <div class="well">
+            <div class="col-md-8">
+                <div class="card card-body mb-3">
                     <h2>c-base member-interface</h2>
                     {% blocktrans %}On this website any member can view and
                     edit their data stored in the LDAP directory of
                     c-base.{% endblocktrans %}
                 </div>
-                <div class="alert alert-info alert-block">
+                <div class="alert alert-info">
                     {% blocktrans %}If you are a new member and don't have a
                     password yet, please contact one of the following people:{% endblocktrans %}
-                    <ul>
+                    <ul class="mb-0">
                         {% for admin in admins %}
                             <li>{{ admin}}</li>
                         {% endfor %}
                     </ul>
                 </div>
             </div>
-            <div class="span4">
-                <div class="well">
+            <div class="col-md-4">
+                <div class="card card-body mb-3">
                 <h4>Login</h4>
-                    <form class="form" action="/account/login/?next=/"
+                    <form action="/account/login/?next=/"
                           method="post">
                         {% csrf_token %}
                         {{ login_form|crispy }}
-                        <div class="control-group">
-                            <div class="controls">
-                                <button type="submit" class="btn btn-primary">{% trans "Sign in" %}</button>
-                            </div>
-                        </div>
+                        <button type="submit" class="btn btn-primary">{% trans "Sign in" %}</button>
                     </form>
                     <hr />
-                    <form class="form" action="/" method="get">
-                        <input type="text" id="check_nickname" name="check_nickname">
-                        <div class="control-group">
-                            <div class="controls">
-                                <button type="submit" class="btn">{% trans "Check crewname" %}</button>
-                            </div>
+                    <form action="/" method="get">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="check_nickname" name="check_nickname"
+                                   aria-label="{% trans "Check crewname" %}">
                         </div>
+                        <button type="submit" class="btn btn-secondary">{% trans "Check crewname" %}</button>
                     </form>
                     {% if not check_nickname == "" %}
                         {% if check_nickname %}
-                            <div class="alert alert-danger alert-block">
+                            <div class="alert alert-danger mt-3 mb-0">
                                 {% blocktrans %}This crewname is already taken.{% endblocktrans %}
                             </div>
                         {% else %}
-                            <div class="alert alert-success alert-block">
+                            <div class="alert alert-success mt-3 mb-0">
                                 {% blocktrans %}This crewname is still available.{% endblocktrans %}
                             </div>
                         {% endif %}
                     {% endif %}
-                </div><!-- /.well -->
+                </div><!-- /.card -->
             </div>
         </div>
     {% endblock container %}
     <hr />
-    <div class="row pull-right">
-        <small class="muted">Copyright &copy; 2022 by c-base e.V.</small>
-    </div>
+    <p class="text-end"><small class="text-body-secondary">Copyright &copy; 2022 by c-base e.V.</small></p>
     </div><!-- /.container -->
 {% endblock body %}
-<script src="/static/js/jquery.min.js"></script>
-<script src="/static/c-base-bootstrap/js/bootstrap.js"></script>
-<script src="/static/c-base-bootstrap/js/bootstrap-transitions.js"></script>
-<script src="/static/c-base-bootstrap/js/bootstrap-dropdown.js"></script>
+<script src="{% static 'c-base-bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>

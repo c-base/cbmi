@@ -5,27 +5,19 @@
 {% block body %}
     <div class="container">
         <div class="row">
-            <div class="span12">
-            </div>
-        </div>
-        <div class="row">
-            <div class="span11 well">
+            <div class="col-12">
+            <div class="card card-body cbmi-form">
                 <h3>Login</h3>
 
-                <form class="form form-horizontal" action="/account/login/?next={{ redirect_to }}" method="post">
+                <form action="/account/login/?next={{ redirect_to }}" method="post">
                     {% csrf_token %}
                     {{ form|crispy }}
-                    <div class="control-group">
-                        <div class="controls">
-                            <button type="submit" class="btn btn-primary">{% trans "Login" %}</button>
-                        </div>
-                    </div>
+                    <button type="submit" class="btn btn-primary">{% trans "Login" %}</button>
                 </form>
+            </div>
             </div>
         </div>
         <hr />
-        <div class="row pull-right">
-            <small class="muted">Copyright &copy; 2013 by c-base e.V.</small>
-        </div>
+        <p class="text-end"><small class="text-body-secondary">Copyright &copy; 2013 by c-base e.V.</small></p>
     </div>
 {% endblock body %}

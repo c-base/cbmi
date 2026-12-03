@@ -3,13 +3,13 @@
 
 {% block container %}
     <div class="row">
-        <div class="col-md-12">
-            <div class="panel-group" id="basic-accordion">
-              <div class="panel panel-default">
-                  <a class="btn btn-lg btn-default btn-block" data-toggle="collapse" data-parent="#basic-accordion" href="#basic">{% trans "Basic information about your account" %}</a>
-                  <div id="basic" class="panel-collapse">
+        <div class="col-12">
+            <div id="basic-accordion">
+              <div class="mb-2">
+                  <a class="btn btn-lg btn-secondary btn-block" data-bs-toggle="collapse" href="#basic" role="button">{% trans "Basic information about your account" %}</a>
+                  <div id="basic" class="collapse show" data-bs-parent="#basic-accordion">
                       <div class="terminal">
-                          <table class="table table-condensed table-bordered table-hover">
+                          <table class="table table-sm table-bordered table-hover">
                               <tr><td>{% trans "Crewname:" %}</td><td>{{ cteward.Crewname }}</td></tr>
                               <tr><td>{% trans "Membership Number:" %}</td><td>{{ cteward.Mitgliedsnummer }}</td></tr>
                               <tr><td>{% trans "Status:" %}</td><td>{{ cteward.Status }}</td></tr>
@@ -36,22 +36,22 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-12">
              <br>
-             <a class="btn btn-lg btn-danger btn-block" data-toggle="collapse" data-parent="#accordion" href="#total">{% trans "DISCLAIMER: due to crappy association management software, the data below is only a rough estimate. c-base cannot take responsibility for the correctness of this information." %}</a>
+             <a class="btn btn-lg btn-danger btn-block" data-bs-toggle="collapse" href="#total" role="button">{% trans "DISCLAIMER: due to crappy association management software, the data below is only a rough estimate. c-base cannot take responsibility for the correctness of this information." %}</a>
         </div>
     </div>
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-12">
             <div>
                 <h3>{% trans "Contributions:" %}</h3>
             </div>
-            <div class="panel-group" id="accordion">
-              <div class="panel panel-default">
-                  <a class="btn btn-lg btn-default btn-block" data-toggle="collapse" data-parent="#accordion" href="#total">{% trans "Total" %}</a>
-                  <div id="total" class="panel-collapse">
+            <div id="accordion">
+              <div class="mb-2">
+                  <a class="btn btn-lg btn-secondary btn-block" data-bs-toggle="collapse" href="#total" role="button">{% trans "Total" %}</a>
+                  <div id="total" class="collapse show" data-bs-parent="#accordion">
                       <div class="terminal">
-                          <table class="table table-condensed table-bordered table-hover">
+                          <table class="table table-sm table-bordered table-hover">
                               <tr><td>{% trans "Billed:" %}</td><td>{{ contributions.total.billed }}</td></tr>
                               <tr><td>{% trans "Paid:" %}</td><td>{{ contributions.total.paid }}</td></tr>
                               <tr><td>{% trans "Unpaid:" %}</td><td>{{ contributions.total.unpaid }}</td></tr>
@@ -60,11 +60,11 @@
                   </div>
               </div>
               {% for year,values in contributions.years %}
-                  <div class="panel panel-default">
-                      <a class="btn btn-lg btn-default btn-block" data-toggle="collapse" data-parent="#accordion" href="#{{ year }}">{{ year }}</a>
-                      <div id="{{ year }}" class="panel-collapse collapse">
+                  <div class="mb-2">
+                      <a class="btn btn-lg btn-secondary btn-block" data-bs-toggle="collapse" href="#year-{{ year }}" role="button">{{ year }}</a>
+                      <div id="year-{{ year }}" class="collapse" data-bs-parent="#accordion">
                           <div class="terminal">
-                              <table class="table table-condensed table-bordered table-hover">
+                              <table class="table table-sm table-bordered table-hover">
                                   <tr><td>{% trans "Billed:" %}</td><td>{{ values.billed }}</td></tr>
                                   <tr><td>{% trans "Paid:" %}</td><td>{{ values.paid }}</td></tr>
                                   <tr><td>{% trans "Unpaid:" %}</td><td>{{ values.unpaid }}</td></tr>
@@ -73,23 +73,23 @@
                       </div>
                   </div>
               {% empty %}
-                  <a class="btn btn-block btn-lg btn-default btn-block"><b>{% trans "no data available" %}</b></a>
+                  <a class="btn btn-lg btn-secondary btn-block"><b>{% trans "no data available" %}</b></a>
               {% endfor %}
             </div>
         </div>
     </div>
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-12">
             <div>
                 <h3>{% trans "Contracts:" %}</h3>
             </div>
-            <div class="panel-group" id="contract-accordion">
+            <div id="contract-accordion">
               {% for contract in contributions.contracts %}
-                  <div class="panel panel-default">
-                      <a class="btn btn-lg btn-default btn-block" data-toggle="collapse" data-parent="#contract-accordion" href="#{{ contract.Vertragsnummer }}">Contract #{{ contract.Vertragsnummer }}</a>
-                      <div id="{{ contract.Vertragsnummer }}" class="panel-collapse collapse">
+                  <div class="mb-2">
+                      <a class="btn btn-lg btn-secondary btn-block" data-bs-toggle="collapse" href="#contract-{{ contract.Vertragsnummer }}" role="button">Contract #{{ contract.Vertragsnummer }}</a>
+                      <div id="contract-{{ contract.Vertragsnummer }}" class="collapse" data-bs-parent="#contract-accordion">
                           <div class="terminal">
-                              <table class="table table-condensed table-bordered table-hover">
+                              <table class="table table-sm table-bordered table-hover">
                                   <tr><td>{% trans "Type:" %}</td><td>{{ contract.Art }}</td></tr>
                                   <tr><td>{% trans "Total:" %}</td><td>
                                       <table>
@@ -117,7 +117,7 @@
                       </div>
                   </div>
               {% empty %}
-                  <a class="btn btn-block btn-lg btn-default btn-block"><b>{% trans "no data available" %}</b></a>
+                  <a class="btn btn-lg btn-secondary btn-block"><b>{% trans "no data available" %}</b></a>
               {% endfor %}
             </div>
         </div>

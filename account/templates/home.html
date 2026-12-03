@@ -3,7 +3,7 @@
 
 {% block container %}
     <div class="row">
-        <div class="span12">
+        <div class="col-12">
             <h2>{% trans "Welcome to the c-base member interface" %}</h2>
             <p class="leas">{% blocktrans %}You are one of currently {{ number_of_members }}
             c-base members.{% endblocktrans%}</p>
@@ -18,7 +18,7 @@
                     <code>{{ member.uid }}</code></li>
                 <li>{% trans "Numeric user ID:" %}
                     <code>{{ member.uidNumber }}</code><br />
-                    <span class="muted">{% blocktrans %}The numeric user ID can
+                    <span class="text-body-secondary">{% blocktrans %}The numeric user ID can
                         be used to login with the vending machines and network
                         connected combination locks.{% endblocktrans %}</span></li>
                 <li>
@@ -31,7 +31,7 @@
             {% trans "You are part of the following LDAP groups:" %}
             <ul>
                 {% for group in groups %}
-                <li><span class="label label-info">{{ group }}</span></li>
+                <li><span class="badge text-bg-info">{{ group }}</span></li>
                 {% endfor %}
             </ul>
 
@@ -44,7 +44,7 @@
                 <tr>
                   <td>{% trans "External e-mail address:" %}</td><td>{{ member.externalEmail }}</td>
                   <td>
-                    <span class="muted">{% blocktrans %}The external e-mail address is used by the
+                    <span class="text-body-secondary">{% blocktrans %}The external e-mail address is used by the
                     board of c-base to reach you in cases where your c-base
                     address (see above) is not working. To change your
                     external e-mail address please contact the c-base board via {% endblocktrans %}
@@ -56,4 +56,6 @@
         </div>
     </div>
 -->
+        </div>
+    </div>
 {% endblock container %}

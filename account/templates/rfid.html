@@ -16,14 +16,10 @@
 {% block form_fields %}
     {{ form.non_field_errors }}
     <form action="{% url 'rfid' %}" method="post"
-          class="form-horizontal well">
+          class="card card-body cbmi-form">
         {% csrf_token %}
         {{ form|crispy }}
 
-        <div class="control-group">
-            <div class="controls">
-                <button type="submit" class="btn btn-primary">Speichern</button>
-            </div>
-        </div>
+        <button type="submit" class="btn btn-primary">Speichern</button>
     </form>
 {% endblock form_fields %}

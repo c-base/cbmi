@@ -1,4 +1,4 @@
-crispy-bootstrap4
+crispy-bootstrap5
 cryptography
 Django>=6.1,<6.2
 django-auth-ldap
