@@ -6,8 +6,6 @@
 #
 asgiref==3.13.0
     # via django
-beautifulsoup4==4.15.0
-    # via django-bootstrap4
 certifi==2026.11.20
     # via requests
 cffi==2.1.1
@@ -23,11 +21,8 @@ django==6.1.4
     #   -r requirements.in
     #   crispy-bootstrap4
     #   django-auth-ldap
-    #   django-bootstrap4
     #   django-crispy-forms
 django-auth-ldap==5.4.0
-    # via -r requirements.in
-django-bootstrap4==26.3
     # via -r requirements.in
 django-crispy-forms==2.7
     # via
@@ -65,11 +60,7 @@ python-ldap==3.4.8
     # via django-auth-ldap
 requests==2.34.2
     # via -r requirements.in
-soupsieve==4.1.4
-    # via beautifulsoup4
 sqlparse==0.6.1
     # via django
-typing-extensions==4.16.0
-    # via beautifulsoup4
 urllib3==2.8.0
     # via requests

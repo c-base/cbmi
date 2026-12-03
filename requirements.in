@@ -3,7 +3,6 @@ cryptography
 Django>=6.1,<6.2
 django-auth-ldap
 django-crispy-forms
-django-bootstrap4
 gunicorn
 # pycrypto
 passlib
