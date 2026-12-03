@@ -1,10 +1,13 @@
 #! /bin/bash
 
+set -x
+
+NUM_WORKERS=${NUM_WORKERS:-3}
+ADDRESS=${ADDRESS:-127.0.0.1:8000}
+
 cd /opt/cbmi
 
 python /opt/cbmi/manage.py makemigrations
 python /opt/cbmi/manage.py migrate
 
-echo "from django.contrib.auth.models import User; User.objects.filter(email='admin@example.com').delete(); User.objects.create_superuser('admin', 'admin@example.com', 'fooderbar23')" | python /opt/cbmi/manage.py shell
-
-python /opt/cbmi/manage.py runserver 0.0.0.0:8000
+exec gunicorn -w $NUM_WORKERS --bind=$ADDRESS --log-level=debug cbmi.wsgi:application
