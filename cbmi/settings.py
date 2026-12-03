@@ -120,7 +120,7 @@ from django_auth_ldap.config import LDAPSearch, GroupOfNamesType
 
 AUTH_LDAP_SERVER_URI = "ldaps://lea.cbrp3.c-base.org"
 AUTH_LDAP_USER_DN_TEMPLATE = "uid=%(user)s,ou=crew,dc=c-base,dc=org"
-AUTH_LDAP_START_TLS = True
+AUTH_LDAP_START_TLS = False
 AUTH_LDAP_BIND_AS_AUTHENTICATING_USER = True
 
 AUTH_LDAP_CACHE_GROUPS = True
@@ -215,7 +215,7 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRISPY_FAIL_SILENTLY = False
 
 # c-base specific settings
-CBASE_LDAP_URL = 'ldaps://lea.cbrp3.c-base.org:389/'
+CBASE_LDAP_URL = 'ldaps://lea.cbrp3.c-base.org/'
 CBASE_BASE_DN = 'ou=crew,dc=c-base,dc=org'
 
 # Set session cookie timeout to 10 minutes
