@@ -21,7 +21,7 @@
     <link href="{% static 'c-base-bootstrap/css/bootstrap.custom.css' %}" rel="stylesheet">
     <link href="{% static 'c-base-bootstrap/css/glyphicons.css' %}" rel="stylesheet">
     <link href="{% static 'c-base-bootstrap/css/c-base-amber.css' %}?v=2" rel="stylesheet">
-    <link href="{% static 'c-base-bootstrap/css/c-base-lime.css' %}?v=2" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/c-base-lime.css' %}?v=3" rel="stylesheet">
     {# in <head> without defer: sets the stored colour variant before the page is painted #}
     <script src="{% static 'c-base-bootstrap/js/c-base-theme.js' %}?v=2"></script>
     <style>
@@ -73,7 +73,7 @@
         /* lime variant: what is turquoise here turns lime */
         [data-cbase-theme="lime"] .alert-info {
             color: var(--cbase-lime);
-            background: rgba(var(--cbase-lime-rgb), 0.12);
+            background: rgba(180, 236, 44, 0.12);
             border: 1px solid var(--cbase-lime-dim);
         }
         [data-cbase-theme="lime"] .alert-info a {
