@@ -115,13 +115,38 @@ def cteward_get(path, username, password):
         return None
 
 
+def cteward_member(username, password):
+    """
+    Returns the member's master data from the cteward API as a dictionary,
+    or None.
+
+    The API answers with a result page ({'count', 'next', 'prev', 'results'})
+    instead of the bare member record it used to return; take the record out
+    of it.
+    """
+    data = cteward_get('legacy/member/%s' % username, username, password)
+    if isinstance(data, dict) and isinstance(data.get('results'), list):
+        records = [x for x in data['results'] if isinstance(x, dict)]
+        if not records:
+            LOGGER.warning('cteward has no member record for %s', username)
+            return None
+        # prefer the record that carries the member's own crew name
+        own = [x for x in records
+               if str(x.get('Crewname', '')).lower() == username.lower()]
+        data = (own or records)[0]
+        LOGGER.info('cteward member record of %s has the fields %s '
+                    '(%d record(s) returned)',
+                    username, sorted(data), len(records))
+    return data
+
+
 @login_required
 def home(request):
     member = retrieve_member(request)
     number_of_members = member.get_number_of_members()
     password = get_ldap_password(request)
     username = request.user.username
-    cteward = cteward_get('legacy/member/%s' % username, username, password)
+    cteward = cteward_member(username, password)
     context = {
         'member': member.to_dict(),
         'groups': list(request.user.groups.all().order_by('name')),
@@ -398,7 +423,7 @@ def memberstatus(request):
     except:
         pass
 
-    cteward = cteward_get('legacy/member/%s' % username, username, password)
+    cteward = cteward_member(username, password)
 
     return render(
         request, 'memberstatus.html',
