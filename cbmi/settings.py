@@ -246,7 +246,8 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': True,
         },
-        "django_auth_ldap": {"level": "DEBUG", "handlers": ["console"]}
+        "django_auth_ldap": {"level": "DEBUG", "handlers": ["console"]},
+        "account": {"level": "INFO", "handlers": ["console"]},
     }
 }
 

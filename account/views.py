@@ -103,7 +103,12 @@ def cteward_get(path, username, password):
                        r.headers.get('Content-Type', 'no content type'))
         return None
     try:
-        return r.json()
+        data = r.json()
+        # keys only, the values are personal data
+        LOGGER.info('cteward request to %s returned %s with %s', url,
+                    type(data).__name__,
+                    sorted(data) if isinstance(data, dict) else len(data))
+        return data
     except ValueError:
         LOGGER.warning('cteward request to %s returned no JSON (%s)',
                        url, r.headers.get('Content-Type', 'no content type'))
