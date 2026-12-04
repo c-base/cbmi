@@ -20,9 +20,10 @@
     <link href="{% static 'c-base-bootstrap/css/cyborg.min.css' %}" rel="stylesheet">
     <link href="{% static 'c-base-bootstrap/css/bootstrap.custom.css' %}" rel="stylesheet">
     <link href="{% static 'c-base-bootstrap/css/glyphicons.css' %}" rel="stylesheet">
-    <link href="{% static 'c-base-bootstrap/css/c-base-amber.css' %}" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/c-base-amber.css' %}?v=2" rel="stylesheet">
+    <link href="{% static 'c-base-bootstrap/css/c-base-lime.css' %}?v=2" rel="stylesheet">
     {# in <head> without defer: sets the stored colour variant before the page is painted #}
-    <script src="{% static 'c-base-bootstrap/js/c-base-theme.js' %}"></script>
+    <script src="{% static 'c-base-bootstrap/js/c-base-theme.js' %}?v=2"></script>
     <style>
         body {
             padding-top: 70px; /* room for the fixed navbar */
@@ -69,6 +70,19 @@
             color: #000 !important;
             background-color: var(--cbase-amber-light) !important;
         }
+        /* lime variant: what is turquoise here turns lime */
+        [data-cbase-theme="lime"] .alert-info {
+            color: var(--cbase-lime);
+            background: rgba(var(--cbase-lime-rgb), 0.12);
+            border: 1px solid var(--cbase-lime-dim);
+        }
+        [data-cbase-theme="lime"] .alert-info a {
+            color: var(--cbase-lime-light);
+        }
+        [data-cbase-theme="lime"] .badge.text-bg-info {
+            color: #000 !important;
+            background-color: var(--cbase-lime) !important;
+        }
         .asteriskField {
             color: #ff1111;
             margin-left: 3px;
@@ -106,10 +120,16 @@
                         </span>
                     </li>
                 {% endif %}
-                <li class="nav-item">
-                    <button type="button" class="nav-link" data-cbase-theme-toggle
+                <li class="nav-item dropdown">
+                    <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown"
+                            aria-expanded="false"
                             title="{% trans "switch the colour variant" %}">{% trans "colour:" %}
-                        <span class="cbase-if-default">{% trans "blue" %}</span><span class="cbase-if-amber">{% trans "amber" %}</span></button>
+                        <span class="cbase-if-default">{% trans "blue" %}</span><span class="cbase-if-amber">{% trans "amber" %}</span><span class="cbase-if-lime">{% trans "lime" %}</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button type="button" class="dropdown-item" data-cbase-theme-set="default">{% trans "blue" %}</button></li>
+                        <li><button type="button" class="dropdown-item" data-cbase-theme-set="amber">{% trans "amber" %}</button></li>
+                        <li><button type="button" class="dropdown-item" data-cbase-theme-set="lime">{% trans "lime" %}</button></li>
+                    </ul>
                 </li>
                 <li class="nav-item"><a class="nav-link" href="https://github.com/c-base/cbmi/issues">Bugs/Issues</a></li>
                 {% if request.user.is_authenticated %}

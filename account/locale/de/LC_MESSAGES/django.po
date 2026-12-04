@@ -550,6 +550,10 @@ msgstr "blau"
 msgid "amber"
 msgstr "amber"
 
+#: templates/base.html
+msgid "lime"
+msgstr "lime"
+
 #~ msgid "Name:"
 #~ msgstr "Name:"
 
