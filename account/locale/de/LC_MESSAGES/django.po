@@ -114,13 +114,15 @@ msgstr "Innentür-PIN wiederholen"
 
 #: forms.py:184 templates/member_base.html:37 templates/preferred_email.html:5
 msgid "Preferred e-mail"
-msgstr ""
+msgstr "Bevorzugte E-Mail"
 
 #: forms.py:186
 msgid ""
 "Forward my mail to this address. Leave empty to use the c-base IMAP and SMTP "
 "servers."
 msgstr ""
+"Leite meine E-Mails an diese Adresse weiter. Leer lassen, um die IMAP- und "
+"SMTP-Server der c-base zu nutzen."
 
 #: forms.py:225
 msgid "Select the username for whom you want to reset the password."
@@ -152,7 +154,7 @@ msgstr "Speichern"
 
 #: templates/base.html:71
 msgid "member interface"
-msgstr ""
+msgstr "member interface"
 
 #: templates/base.html:106
 msgid ""
@@ -277,18 +279,16 @@ msgid "Management information"
 msgstr "Verwaltungsinformationen"
 
 #: templates/home.html:41 templates/memberstatus.html:13
-#, fuzzy
-#| msgid "Check crewname"
 msgid "Crewname:"
-msgstr "Crewnamen auf Verfügbarkeit prüfen"
+msgstr "Crewname:"
 
 #: templates/home.html:42 templates/memberstatus.html:14
 msgid "Membership Number:"
-msgstr ""
+msgstr "Mitgliedsnummer:"
 
 #: templates/home.html:43 templates/memberstatus.html:15
 msgid "Status:"
-msgstr ""
+msgstr "Status:"
 
 #: templates/home.html:45
 msgid "External e-mail address:"
@@ -316,11 +316,11 @@ msgstr "Mehr"
 
 #: templates/login.html:20
 msgid "Login"
-msgstr ""
+msgstr "Login"
 
 #: templates/member_base.html:9
 msgid "Home"
-msgstr ""
+msgstr "Start"
 
 #: templates/member_base.html:17
 msgid "Gastro-PIN"
@@ -332,7 +332,7 @@ msgstr "WLAN-Präsenzerkennung"
 
 #: templates/member_base.html:25 templates/rfid.html:5
 msgid "RFID"
-msgstr ""
+msgstr "RFID"
 
 #: templates/member_base.html:29
 msgid "Indoor-PIN"
@@ -340,7 +340,7 @@ msgstr "Innentür-PIN"
 
 #: templates/member_base.html:33
 msgid "Memberstatus"
-msgstr ""
+msgstr "Mitgliedsstatus"
 
 #: templates/member_base.html:44
 msgid "Admin"
@@ -348,63 +348,63 @@ msgstr "Admin"
 
 #: templates/memberstatus.html:16
 msgid "Firstname:"
-msgstr ""
+msgstr "Vorname:"
 
 #: templates/memberstatus.html:17
 msgid "Lastname:"
-msgstr ""
+msgstr "Nachname:"
 
 #: templates/memberstatus.html:18
 msgid "Street:"
-msgstr ""
+msgstr "Straße:"
 
 #: templates/memberstatus.html:19
 msgid "Postcode:"
-msgstr ""
+msgstr "PLZ:"
 
 #: templates/memberstatus.html:20
 msgid "City:"
-msgstr ""
+msgstr "Ort:"
 
 #: templates/memberstatus.html:21
 msgid "Gender:"
-msgstr ""
+msgstr "Geschlecht:"
 
 #: templates/memberstatus.html:22
 msgid "Birth Date:"
-msgstr ""
+msgstr "Geburtsdatum:"
 
 #: templates/memberstatus.html:23
 msgid "Entry Date:"
-msgstr ""
+msgstr "Eintrittsdatum:"
 
 #: templates/memberstatus.html:24
-msgid "Godfather:"
-msgstr ""
+msgid "Crew-Reference:"
+msgstr "Crew-Referenz:"
 
 #: templates/memberstatus.html:25
 msgid "Payment Method:"
-msgstr ""
+msgstr "Zahlungsart:"
 
 #: templates/memberstatus.html:26
 msgid "Payment Frequency:"
-msgstr ""
+msgstr "Zahlungsweise:"
 
 #: templates/memberstatus.html:27
 msgid "Debit Authorization:"
-msgstr ""
+msgstr "Lastschriftmandat:"
 
 #: templates/memberstatus.html:28
 msgid "Bank:"
-msgstr ""
+msgstr "Bank:"
 
 #: templates/memberstatus.html:29
 msgid "IBAN:"
-msgstr ""
+msgstr "IBAN:"
 
 #: templates/memberstatus.html:30
 msgid "BIC:"
-msgstr ""
+msgstr "BIC:"
 
 #: templates/memberstatus.html:41
 msgid ""
@@ -412,49 +412,52 @@ msgid ""
 "only a rough estimate. c-base cannot take responsibility for the correctness "
 "of this information."
 msgstr ""
+"HINWEIS: Wegen der miesen Vereinsverwaltungssoftware sind die folgenden "
+"Daten nur eine grobe Schätzung. Die c-base kann keine Verantwortung für die "
+"Richtigkeit dieser Angaben übernehmen."
 
 #: templates/memberstatus.html:47
 msgid "Contributions:"
-msgstr ""
+msgstr "Beiträge:"
 
 #: templates/memberstatus.html:51
 msgid "Total"
-msgstr ""
+msgstr "Gesamt"
 
 #: templates/memberstatus.html:55 templates/memberstatus.html:68
 #: templates/memberstatus.html:97 templates/memberstatus.html:108
 msgid "Billed:"
-msgstr ""
+msgstr "Soll:"
 
 #: templates/memberstatus.html:56 templates/memberstatus.html:69
 #: templates/memberstatus.html:98 templates/memberstatus.html:109
 msgid "Paid:"
-msgstr ""
+msgstr "Bezahlt:"
 
 #: templates/memberstatus.html:57 templates/memberstatus.html:70
 #: templates/memberstatus.html:99 templates/memberstatus.html:110
 msgid "Unpaid:"
-msgstr ""
+msgstr "Offen:"
 
 #: templates/memberstatus.html:76 templates/memberstatus.html:120
 msgid "no data available"
-msgstr ""
+msgstr "keine Daten vorhanden"
 
 #: templates/memberstatus.html:84
 msgid "Contracts:"
-msgstr ""
+msgstr "Verträge:"
 
 #: templates/memberstatus.html:93
 msgid "Type:"
-msgstr ""
+msgstr "Art:"
 
 #: templates/memberstatus.html:94
 msgid "Total:"
-msgstr ""
+msgstr "Gesamt:"
 
 #: templates/memberstatus.html:103
 msgid "Sums:"
-msgstr ""
+msgstr "Summen:"
 
 #: templates/nrf24.html:5
 msgid "NRF24"
@@ -474,7 +477,7 @@ msgstr "Hier kannst du dein Passwort ändern."
 
 #: templates/preferred_email.html:8
 msgid "The e-mail address that you want your c-base mail forwarded to."
-msgstr ""
+msgstr "Die E-Mail-Adresse, an die deine c-base-Mails weitergeleitet werden sollen."
 
 #: templates/rfid.html:8
 msgid ""
