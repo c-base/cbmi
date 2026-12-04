@@ -1,6 +1,47 @@
 # Django settings for cbmi project.
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
+PROJECT_DIR = os.path.abspath(os.path.dirname(__file__))
+
+
+def _load_dotenv(path):
+    """Read KEY=VALUE lines from a .env file into os.environ.
+
+    Variables that are already set in the real environment win, so the
+    container can also be configured with ``podman run --env-file``.
+    """
+    try:
+        with open(path, encoding='utf-8') as env_file:
+            lines = env_file.read().splitlines()
+    except FileNotFoundError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
+            value = value[1:-1]
+        os.environ.setdefault(key.strip(), value)
+
+
+def _env(name, default=None):
+    """Return an environment variable; without a default it is required."""
+    value = os.environ.get(name, default)
+    if value is None:
+        raise ImproperlyConfigured(
+            'Environment variable %s is not set. Copy .env.example to .env '
+            'and fill it in.' % name)
+    return value
+
+
+# Hostnames, keys and other installation-specific values live in .env in the
+# repository root (not in git), see .env.example.
+_load_dotenv(os.path.join(os.path.dirname(PROJECT_DIR), '.env'))
+
 DEBUG = True
 
 ADMINS = (
@@ -10,7 +51,6 @@ ADMINS = (
 
 MANAGERS = ADMINS
 
-PROJECT_DIR = os.path.abspath(os.path.dirname(__file__))
 DATABASES = {
     'default': {
         # 'ENGINE': 'django.db.backends.mysql',
@@ -20,7 +60,7 @@ DATABASES = {
         # 'HOST': '',
         # 'PORT': '',
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(PROJECT_DIR, 'cbmi.db'),
+        'NAME': _env('CBMI_DB_PATH', os.path.join(PROJECT_DIR, 'cbmi.db')),
     }
 }
 
@@ -82,7 +122,7 @@ STATICFILES_FINDERS = (
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 # Make this unique, and don't share it with anybody.
-SECRET_KEY = 'vp!#muchjm!fqgi9r1%^xi^t$vb443!e^3b3fyke7b))xk2ml='
+SECRET_KEY = _env('CBMI_SECRET_KEY')
 
 MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
@@ -118,7 +158,7 @@ TEMPLATES = [
 import ldap
 from django_auth_ldap.config import LDAPSearch, GroupOfNamesType
 
-AUTH_LDAP_SERVER_URI = "ldaps://lea.cbrp3.c-base.org"
+AUTH_LDAP_SERVER_URI = _env('CBMI_LDAP_URL')
 AUTH_LDAP_USER_DN_TEMPLATE = "uid=%(user)s,ou=crew,dc=c-base,dc=org"
 AUTH_LDAP_START_TLS = False
 AUTH_LDAP_BIND_AS_AUTHENTICATING_USER = True
@@ -215,12 +255,27 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 CRISPY_FAIL_SILENTLY = False
 
 # c-base specific settings
-CBASE_LDAP_URL = 'ldaps://lea.cbrp3.c-base.org/'
+CBASE_LDAP_URL = AUTH_LDAP_SERVER_URI
+# Base URL of the cteward API, without a trailing slash.
+CBASE_CTEWARD_URL = _env('CBMI_CTEWARD_URL').rstrip('/')
+# Key for hashing the gastro PIN.
+if 'CBMI_GASTRO_KEY' in os.environ:
+    CBASE_GASTRO_KEY = os.environ['CBMI_GASTRO_KEY']
 CBASE_BASE_DN = 'ou=crew,dc=c-base,dc=org'
 
 # Set session cookie timeout to 10 minutes
 SESSION_COOKIE_AGE = 600
 LOGIN_URL = '/account/login/'
+
+# nginx terminates TLS and proxies to gunicorn over plain HTTP, so Django
+# cannot tell that the request came in via https and rejects the Origin
+# header of POST requests unless the origin is listed here.
+# List the public https origin(s) in CBMI_CSRF_TRUSTED_ORIGINS, comma separated.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in _env('CBMI_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 # LOCALE_PATHS =
 
 try:

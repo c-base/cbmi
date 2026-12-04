@@ -87,7 +87,7 @@ def home(request):
     number_of_members = member.get_number_of_members()
     password = get_ldap_password(request)
     username = request.user.username
-    url = "https://vorstand.cbrp3.c-base.org/cteward-api/legacy/member/%s" % username
+    url = "%s/legacy/member/%s" % (settings.CBASE_CTEWARD_URL, username)
     cteward = None
     try:
         r = requests.get(
@@ -365,8 +365,8 @@ def memberstatus(request):
     password = get_ldap_password(request)
     username = request.user.username
 
-    url = "https://vorstand.c-base.org" \
-          "/cteward-api/legacy/member/%s/contributions" % username
+    url = "%s/legacy/member/%s/contributions" % (
+        settings.CBASE_CTEWARD_URL, username)
     r = requests.get(
         url,
         verify=False,
@@ -380,7 +380,7 @@ def memberstatus(request):
     except:
         pass
 
-    url = "https://vorstand.c-base.org/cteward-api/legacy/member/%s" % username
+    url = "%s/legacy/member/%s" % (settings.CBASE_CTEWARD_URL, username)
     r = requests.get(
         url,
         verify=False,

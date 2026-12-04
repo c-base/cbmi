@@ -4,7 +4,7 @@
 """
 Example configuration:
 
-CBASE_LDAP_URL = 'ldap://lea.cbrp3.c-base.org:389/'
+CBASE_LDAP_URL = 'ldaps://ldap.example.org'
 CBASE_BASE_DN = 'ou=crew,dc=c-base,dc=org'
 """
 
