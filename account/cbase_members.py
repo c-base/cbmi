@@ -238,14 +238,21 @@ class MemberValues(object):
 
             # list comprehension to get a list of user tupels in the
             # format ("nickname", "nickname (real name)")
-            userlist = [(
-                x[0][1]['uid'][0].decode(),
-                '%s (%s, %s)' % (
-                    x[0][1]['uid'][0].decode(),
-                    x[0][1]['cn'][0].decode(),
-                    x[0][1]['uidNumber'][0].decode()
-                )
-            ) for x in result_set]
+            # Entries may lack attributes (e.g. no cn); one incomplete entry
+            # must not empty the whole list.
+            def first(attrs, name):
+                values = attrs.get(name)
+                return values[0].decode() if values else ''
+
+            userlist = []
+            for x in result_set:
+                attrs = x[0][1]
+                uid = first(attrs, 'uid')
+                if not uid:
+                    LOGGER.warning('LDAP entry without uid: %s', x[0][0])
+                    continue
+                userlist.append((uid, '%s (%s, %s)' % (
+                    uid, first(attrs, 'cn'), first(attrs, 'uidNumber'))))
             return sorted(userlist)
         except Exception:
             LOGGER.exception('list_users failed')
