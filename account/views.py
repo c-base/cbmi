@@ -3,6 +3,7 @@
 
 import collections
 import hashlib
+import logging
 import os
 
 import requests
@@ -24,6 +25,8 @@ from account.forms import GastroPinForm, WlanPresenceForm, LoginForm, \
     PasswordForm, RFIDForm, NRF24Form, SIPPinForm, CLabPinForm, AdminForm, \
     PreferredEmailForm
 from account.password_encryption import *
+
+LOGGER = logging.getLogger(__name__)
 
 
 def landingpage(request):
@@ -81,23 +84,39 @@ def auth_login(request):
     return render(request, 'login.html', {'form': form})
 
 
+def cteward_get(path, username, password):
+    """
+    Fetch a JSON document from the cteward API with the member's own
+    credentials. Returns None when that fails; the reason goes to the log
+    (URL and status only, never the response, which holds personal data).
+    """
+    url = '%s/%s' % (settings.CBASE_CTEWARD_URL, path)
+    try:
+        r = requests.get(url, verify=False, auth=(username, password),
+                         timeout=15)
+    except requests.RequestException as error:
+        LOGGER.warning('cteward request to %s failed: %s', url, error)
+        return None
+    if r.status_code != 200:
+        LOGGER.warning('cteward request to %s returned HTTP %s (%s)',
+                       url, r.status_code,
+                       r.headers.get('Content-Type', 'no content type'))
+        return None
+    try:
+        return r.json()
+    except ValueError:
+        LOGGER.warning('cteward request to %s returned no JSON (%s)',
+                       url, r.headers.get('Content-Type', 'no content type'))
+        return None
+
+
 @login_required
 def home(request):
     member = retrieve_member(request)
     number_of_members = member.get_number_of_members()
     password = get_ldap_password(request)
     username = request.user.username
-    url = "%s/legacy/member/%s" % (settings.CBASE_CTEWARD_URL, username)
-    cteward = None
-    try:
-        r = requests.get(
-            url,
-            verify=False,
-            auth=(username, password)
-        )
-        cteward = r.json()
-    except Exception:
-        pass
+    cteward = cteward_get('legacy/member/%s' % username, username, password)
     context = {
         'member': member.to_dict(),
         'groups': list(request.user.groups.all().order_by('name')),
@@ -365,14 +384,8 @@ def memberstatus(request):
     password = get_ldap_password(request)
     username = request.user.username
 
-    url = "%s/legacy/member/%s/contributions" % (
-        settings.CBASE_CTEWARD_URL, username)
-    r = requests.get(
-        url,
-        verify=False,
-        auth=(username, password)
-    )
-    contributions = r.json()
+    contributions = cteward_get(
+        'legacy/member/%s/contributions' % username, username, password)
     try:
         years = collections.OrderedDict(
             sorted(contributions['years'].items(), reverse=True))
@@ -380,13 +393,7 @@ def memberstatus(request):
     except:
         pass
 
-    url = "%s/legacy/member/%s" % (settings.CBASE_CTEWARD_URL, username)
-    r = requests.get(
-        url,
-        verify=False,
-        auth=(username, password)
-    )
-    cteward = r.json()
+    cteward = cteward_get('legacy/member/%s' % username, username, password)
 
     return render(
         request, 'memberstatus.html',
