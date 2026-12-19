@@ -157,15 +157,17 @@
                     edit their data stored in the LDAP directory of
                     c-base.{% endblocktrans %}
                 </div>
+                {% if admins %}
                 <div class="alert alert-info">
                     {% blocktrans %}If you are a new member and don't have a
                     password yet, please contact one of the following people:{% endblocktrans %}
                     <ul class="mb-0">
                         {% for admin in admins %}
-                            <li>{{ admin}}</li>
+                            <li>{{ admin }}</li>
                         {% endfor %}
                     </ul>
                 </div>
+                {% endif %}
             </div>
             <div class="col-md-4">
                 <div class="card card-body mb-3">

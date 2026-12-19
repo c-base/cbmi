@@ -14,6 +14,7 @@ import logging
 from django.conf import settings
 
 import ldap
+from ldap.dn import str2dn
 
 from account.password_encryption import get_ldap_password
 
@@ -260,7 +261,24 @@ class MemberValues(object):
 
 
 def get_ldap_admins():
+    """Look up password reset contacts in the group used for LDAP admins."""
+    group_dn = settings.AUTH_LDAP_USER_FLAGS_BY_GROUP['is_ldap_admin']
     session = ldap.initialize(settings.CBASE_LDAP_URL)
-    session.search('cn=ldap_admins,ou=groups,dc=c-base,dc=org', ldap.SCOPE_BASE)
-    result = session.result()
-    return [x.decode().split(',')[0].split('=')[1] for x in result[1][0][1].get('member')]
+    try:
+        result = session.search_s(group_dn, ldap.SCOPE_BASE, attrlist=['member'])
+    finally:
+        session.unbind_s()
+
+    if not result or not result[0][0]:
+        return []
+
+    admins = []
+    for member in result[0][1].get('member', []):
+        try:
+            parts = str2dn(member.decode())
+        except (ldap.DECODING_ERROR, UnicodeDecodeError):
+            continue
+        if parts:
+            admins.extend(value for key, value, _ in parts[0]
+                          if key.lower() == 'uid')
+    return sorted(admins, key=str.casefold)
