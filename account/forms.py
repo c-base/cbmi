@@ -139,11 +139,11 @@ class PasswordForm(forms.Form):
 
 class RFIDForm(forms.Form):
     rfid = forms.CharField(
-        max_length=255,
+        max_length=255, required=False,
         label=_('Your RFID'),
         help_text=_(
             'Find out your RFID by holding your RFID tag to the '
-            'reader in the airlock.'
+            'reader in the airlock. Leave this field empty to remove your RFID.'
         )
     )
 
