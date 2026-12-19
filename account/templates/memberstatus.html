@@ -8,6 +8,7 @@
               <div class="mb-2">
                   <a class="btn btn-lg btn-secondary btn-block" data-bs-toggle="collapse" href="#basic" role="button">{% trans "Basic information about your account" %}</a>
                   <div id="basic" class="collapse show" data-bs-parent="#basic-accordion">
+                      {% if cteward %}
                       <div class="terminal">
                           <table class="table table-sm table-bordered table-hover">
                               <tr><td>{% trans "Crewname:" %}</td><td>{{ cteward.Crewname }}</td></tr>
@@ -30,6 +31,9 @@
                               <tr><td>{% trans "BIC:" %}</td><td>{{ cteward.BIC }}</td></tr>
                           </table>
                       </div>
+                      {% else %}
+                      <p class="alert alert-info">{% trans "no data available" %}</p>
+                      {% endif %}
                   </div>
               </div>
            </div>
@@ -102,7 +106,7 @@
                                   </td></tr>
                                   <tr><td>{% trans "Sums:" %}</td><td>
                                       <table>
-                                          {% for detail, values in contract.Summen.items %}
+                                          {% for detail, values in contract.details %}
                                               <tr>
                                                   <td>{{ detail }}:</td>
                                                   <td>{% trans "Billed:" %}</td><td>{{ values.billed }}</td>
