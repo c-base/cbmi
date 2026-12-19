@@ -27,11 +27,6 @@ def retrieve_member(request):
     :return: A MemberValues object
     """
     ldap_password = get_ldap_password(request)
-    request_session = dict(request.session)
-
-    LOGGER.info("session: %s", request_session)
-    LOGGER.info("cookies: %s", request.COOKIES)
-
     return MemberValues(request.user.username, ldap_password)
 
 
@@ -190,8 +185,6 @@ class MemberValues(object):
             retrieve_attributes
         )
 
-        # TODO: latin1
-        LOGGER.info("result is: %s", result)
         # TODO: if len(result)==0
         session.unbind_s()
         return result[0][1]
