@@ -11,6 +11,10 @@ from cryptography.hazmat.backends import default_backend
 ENCRYPTED_LDAP_PASSWORD = 'encrypted_ldap_password'
 
 
+class LDAPSessionExpired(Exception):
+    """The member needs to sign in again before accessing LDAP."""
+
+
 def encrypt_ldap_password(cleartext_pw):
     """
     Encrypts the cleartext_pw with a randomly generated key.
@@ -60,8 +64,14 @@ def store_ldap_password(request, password):
 
 
 def get_ldap_password(request):
-    cookies = request.COOKIES
-    key = cookies.get('sessionkey', None)
-    if not key:
-        raise Exception('sessionkey not found in cookies.')
-    return decrypt_ldap_password(request.session[ENCRYPTED_LDAP_PASSWORD], key)
+    key = request.COOKIES.get('sessionkey')
+    message = request.session.get(ENCRYPTED_LDAP_PASSWORD)
+    if not key or not message:
+        raise LDAPSessionExpired
+    try:
+        password = decrypt_ldap_password(message, key)
+    except ValueError as error:
+        raise LDAPSessionExpired from error
+    if not password:
+        raise LDAPSessionExpired
+    return password
