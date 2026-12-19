@@ -143,15 +143,10 @@ def cteward_member(username, password):
 @login_required
 def home(request):
     member = retrieve_member(request)
-    number_of_members = member.get_number_of_members()
-    password = get_ldap_password(request)
-    username = request.user.username
-    cteward = cteward_member(username, password)
     context = {
-        'member': member.to_dict(),
-        'groups': list(request.user.groups.all().order_by('name')),
-        'number_of_members': number_of_members,
-        'cteward': cteward,
+        'member': {key: member.get(key) for key in ('uid', 'uidNumber', 'mail')},
+        'groups': request.user.groups.order_by('name'),
+        'number_of_members': member.get_number_of_members(),
     }
     return render(request, 'home.html', context)
 
