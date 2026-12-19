@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import collections
 import hashlib
 import logging
 import os
@@ -92,8 +91,7 @@ def cteward_get(path, username, password):
     """
     url = '%s/%s' % (settings.CBASE_CTEWARD_URL, path)
     try:
-        r = requests.get(url, verify=False, auth=(username, password),
-                         timeout=15)
+        r = requests.get(url, auth=(username, password), timeout=(3, 8))
     except requests.RequestException as error:
         LOGGER.warning('cteward request to %s failed: %s', url, error)
         return None
@@ -104,15 +102,14 @@ def cteward_get(path, username, password):
         return None
     try:
         data = r.json()
-        # keys only, the values are personal data
-        LOGGER.info('cteward request to %s returned %s with %s', url,
-                    type(data).__name__,
-                    sorted(data) if isinstance(data, dict) else len(data))
-        return data
     except ValueError:
         LOGGER.warning('cteward request to %s returned no JSON (%s)',
                        url, r.headers.get('Content-Type', 'no content type'))
         return None
+    if not isinstance(data, dict):
+        LOGGER.warning('cteward request to %s returned no JSON object', url)
+        return None
+    return data
 
 
 def cteward_member(username, password):
@@ -125,15 +122,25 @@ def cteward_member(username, password):
     of it.
     """
     data = cteward_get('legacy/member/%s' % username, username, password)
-    if isinstance(data, dict) and isinstance(data.get('results'), list):
-        records = [x for x in data['results'] if isinstance(x, dict)]
-        if not records:
-            LOGGER.warning('cteward has no member record for %s', username)
+    if data is None:
+        return None
+
+    def matches(record):
+        name = record.get('Crewname') if isinstance(record, dict) else None
+        return isinstance(name, str) and name.lower() == username.lower()
+
+    if 'results' not in data:
+        if not matches(data):
             return None
-        # prefer the record that carries the member's own crew name
-        own = [x for x in records
-               if str(x.get('Crewname', '')).lower() == username.lower()]
-        data = (own or records)[0]
+    else:
+        records = data['results']
+        if not isinstance(records, list):
+            return None
+        own = [record for record in records if matches(record)]
+        if len(own) != 1:
+            LOGGER.warning('cteward returned no unique matching member')
+            return None
+        data = own[0]
         LOGGER.info('cteward member record of %s has the fields %s '
                     '(%d record(s) returned)',
                     username, sorted(data), len(records))
@@ -407,28 +414,42 @@ def hammertime(request):
     return render(request, 'hammertime.html', {})
 
 
+def _contributions_for_display(data):
+    """Keep independent sections usable when another section is missing."""
+    if not data:
+        return {}
+    years = data.get('years')
+    contracts = data.get('contracts')
+    rows = []
+    if isinstance(contracts, list):
+        for contract in contracts:
+            if not isinstance(contract, dict):
+                continue
+            sums = contract.get('Summen')
+            rows.append({
+                **contract,
+                'details': list(sums.items()) if isinstance(sums, dict) else [],
+            })
+    return {
+        'total': data.get('total'),
+        'years': sorted(years.items(), reverse=True) if isinstance(years, dict) else [],
+        'contracts': rows,
+    }
+
+
 @login_required
 def memberstatus(request):
-    # url = baseurl + route_operation_mapping['SessionCreate']['Route']
-    # data = json.dumps({'UserLogin': username, 'Password': password})
     password = get_ldap_password(request)
     username = request.user.username
 
     contributions = cteward_get(
         'legacy/member/%s/contributions' % username, username, password)
-    try:
-        years = collections.OrderedDict(
-            sorted(contributions['years'].items(), reverse=True))
-        contributions['years'] = years.items()
-    except:
-        pass
-
     cteward = cteward_member(username, password)
 
     return render(
         request, 'memberstatus.html',
         {
-            'contributions': contributions,
+            'contributions': _contributions_for_display(contributions),
             'cteward': cteward
         }
     )
