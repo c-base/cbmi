@@ -18,6 +18,7 @@ from django.shortcuts import render
 from django.shortcuts import render
 # from django.utils.translation import ugettext as _
 from django.utils.translation import gettext as _
+from django.utils.http import url_has_allowed_host_and_scheme
 
 import smbpasswd
 from account.cbase_members import retrieve_member, MemberValues, get_ldap_admins
@@ -58,30 +59,27 @@ def landingpage(request):
     return render(request, 'base.html', locals())
 
 
-def auth_login(request):
-    redirect_to = request.GET.get('next', '') or '/'
-    if request.method == 'POST':
-        form = LoginForm(request.POST)
-        if form.is_valid():
-            username = form.cleaned_data['username']
-            password = form.cleaned_data['password']
-            user = form.login(request)
-            if user is not None:
-                if user.is_active:
-                    login(request, user)
-                    member, created = \
-                        User.objects.get_or_create(username=username)
-                    if created:
-                        member.save()
+def _next_url(request):
+    target = request.GET.get('next', '')
+    if url_has_allowed_host_and_scheme(target, {request.get_host()},
+                                       require_https=request.is_secure()):
+        return target
+    return '/'
 
-                    # save password in the session for later use with LDAP
-                    key = store_ldap_password(request, password)
-                    response = HttpResponseRedirect(redirect_to)
-                    response.set_cookie('sessionkey', key)
-                    return response
+
+def auth_login(request):
+    redirect_to = _next_url(request)
+    if request.method == 'POST':
+        form = LoginForm(request.POST, request=request)
+        if form.is_valid():
+            login(request, form.user)
+            key = store_ldap_password(request, form.cleaned_data['password'])
+            response = HttpResponseRedirect(redirect_to)
+            response.set_cookie('sessionkey', key)
+            return response
     else:
         form = LoginForm()
-    return render(request, 'login.html', {'form': form})
+    return render(request, 'login.html', {'form': form, 'redirect_to': redirect_to})
 
 
 def cteward_get(path, username, password):
@@ -158,8 +156,7 @@ def home(request):
 
 @login_required
 def auth_logout(request):
-    request.session.pop(ENCRYPTED_LDAP_PASSWORD)
-    redirect_to = request.GET.get('next', '') or '/'
+    redirect_to = _next_url(request)
     logout(request)
     response = HttpResponseRedirect(redirect_to)
     response.delete_cookie('sessionkey')

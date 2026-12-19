@@ -30,11 +30,19 @@ class LoginForm(forms.Form):
         max_length=255, widget=forms.PasswordInput,
         help_text=_('Cookies must be enabled.'))
 
+    def __init__(self, *args, request=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.request = request
+        self.user = None
+
     def clean(self):
-        username = self.cleaned_data.get('username')
-        password = self.cleaned_data.get('password')
-        user = authenticate(username=username, password=password)
-        if not user or not user.is_active:
+        cleaned_data = super().clean()
+        if self.errors:
+            return cleaned_data
+        self.user = authenticate(request=self.request,
+                                 username=cleaned_data['username'],
+                                 password=cleaned_data['password'])
+        if not self.user or not self.user.is_active:
             raise forms.ValidationError(
                 _(
                     'Sorry, that login was invalid. '
@@ -42,13 +50,7 @@ class LoginForm(forms.Form):
                 ),
                 code='invalid_login'
             )
-        return self.cleaned_data
-
-    def login(self, request):
-        username = self.cleaned_data.get('username')
-        password = self.cleaned_data.get('password')
-        user = authenticate(username=username, password=password)
-        return user
+        return cleaned_data
 
 
 class GastroPinField(forms.CharField):
@@ -111,6 +113,8 @@ class PasswordForm(forms.Form):
 
     def clean(self):
         cleaned_data = super(PasswordForm, self).clean()
+        if self.errors:
+            return cleaned_data
         old_password = cleaned_data.get('old_password')
         username = self._request.user.username.lower()
         user = authenticate(username=username, password=old_password)
@@ -228,6 +232,8 @@ class AdminForm(forms.Form):
 
     def clean(self):
         cleaned_data = super(AdminForm, self).clean()
+        if self.errors:
+            return cleaned_data
 
         password1 = cleaned_data.get('password1')
         password2 = cleaned_data.get('password2')
