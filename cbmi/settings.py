@@ -42,7 +42,12 @@ def _env(name, default=None):
 # repository root (not in git), see .env.example.
 _load_dotenv(os.path.join(os.path.dirname(PROJECT_DIR), '.env'))
 
-DEBUG = True
+DEBUG = _env('CBMI_DEBUG', 'false').strip().lower() in ('true', '1', 'yes', 'on')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in _env('CBMI_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',')
+    if host.strip()
+]
 
 ADMINS = (
     # ('smile', 'smile@c-base.org')
@@ -246,7 +251,7 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': True,
         },
-        "django_auth_ldap": {"level": "DEBUG", "handlers": ["console"]},
+        "django_auth_ldap": {"level": "INFO", "handlers": ["console"]},
         "account": {"level": "INFO", "handlers": ["console"]},
     }
 }
