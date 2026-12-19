@@ -137,6 +137,10 @@ def cteward_member(username, password):
         LOGGER.info('cteward member record of %s has the fields %s '
                     '(%d record(s) returned)',
                     username, sorted(data), len(records))
+    if isinstance(data, dict):
+        # Keep bank identifiers out of both member page contexts.
+        return {key: value for key, value in data.items()
+                if key.upper() not in ('IBAN', 'BIC')}
     return data
 
 
