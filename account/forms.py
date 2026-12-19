@@ -58,28 +58,30 @@ class GastroPinField(forms.CharField):
         """
         Check if the value is all numeric and 4 - 8 chars long.
         """
-        match = re.match(r'^\d{4,8}$', value)
-        if not match:
+        if not re.fullmatch(r'[0-9]{4,8}', value):
             raise forms.ValidationError(_('PIN must be 4 to 8 digits.'))
 
 
-class GastroPinForm(forms.Form):
-    gastropin1 = GastroPinField(label=_('New Gastro-PIN'))
-    gastropin2 = GastroPinField(
-        label=_('Repeat Gastro-PIN'),
-        help_text=_('Numerical only, 4 to 8 digits'))
+class ConfirmedPinForm(forms.Form):
+    """Require both PIN fields to pass validation and agree."""
 
     def clean(self):
-        cleaned_data = super(GastroPinForm, self).clean()
-        gastropin1 = cleaned_data.get("gastropin1")
-        gastropin2 = cleaned_data.get("gastropin2")
-
-        if gastropin1 != gastropin2:
+        cleaned_data = super().clean()
+        first, repeat = self.pin_fields
+        if not self.errors and cleaned_data[first] != cleaned_data[repeat]:
             raise forms.ValidationError(
                 _('The PINs entered were not identical.'),
                 code='not_identical'
             )
         return cleaned_data
+
+
+class GastroPinForm(ConfirmedPinForm):
+    pin_fields = ('gastropin1', 'gastropin2')
+    gastropin1 = GastroPinField(label=_('New Gastro-PIN'))
+    gastropin2 = GastroPinField(
+        label=_('Repeat Gastro-PIN'),
+        help_text=_('Numerical only, 4 to 8 digits'))
 
 
 class WlanPresenceForm(forms.Form):
@@ -148,18 +150,10 @@ class RFIDForm(forms.Form):
     )
 
 
-class SIPPinForm(forms.Form):
+class SIPPinForm(ConfirmedPinForm):
+    pin_fields = ('sippin1', 'sippin2')
     sippin1 = GastroPinField(label=_('Your SIP PIN'))
     sippin2 = GastroPinField(label=_('Repeat SIP PIN'))
-
-    def clean(self):
-        cleaned_data = super(SIPPinForm, self).clean()
-        sippin1 = cleaned_data.get("sippin1")
-        sippin2 = cleaned_data.get("sippin2")
-        if sippin1 != sippin2:
-            raise forms.ValidationError(
-                _('The PINs entered were not identical.'),
-                code='not_identical')
 
 
 class NRF24Form(forms.Form):
@@ -170,7 +164,8 @@ class NRF24Form(forms.Form):
     )
 
 
-class CLabPinForm(forms.Form):
+class CLabPinForm(ConfirmedPinForm):
+    pin_fields = ('c_lab_pin1', 'c_lab_pin2')
     c_lab_pin1 = GastroPinField(label=_('New indoor PIN'))
     c_lab_pin2 = GastroPinField(
         label=_('Repeat indoor PIN'),

@@ -182,7 +182,7 @@ def sippin(request):
     return set_ldap_field(
         request,
         SIPPinForm,
-        [('sippin', 'sippin')],
+        [('sippin1', settings.AUTH_LDAP_PROFILE_ATTR_MAP['sippin'])],
         'sippin.html'
     )
 
