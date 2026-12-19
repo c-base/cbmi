@@ -207,56 +207,54 @@ class MemberValues(object):
         session.passwd_s(self._get_bind_dn(username), None, new_password)
         session.unbind_s()
 
-    def get_number_of_members(self):
-        """
-        Returns the total number of c-base members with active user accounts.
-        """
-        return len(self.list_users())
-
-    def list_users(self):
-        """
-        Returns a list of strings with all usernames in the group 'crew'.
-        The list is sorted alphabetically.
-        """
+    def _crew_entries(self, attributes):
         session = ldap.initialize(settings.CBASE_LDAP_URL)
-        user_dn = self._get_bind_dn()
-        session.simple_bind_s(user_dn, self._password)
         try:
-            result_id = session.search(
+            # Bound both the connection and each synchronous LDAP operation.
+            session.set_option(ldap.OPT_NETWORK_TIMEOUT, 5)
+            session.timeout = 5
+            session.simple_bind_s(self._get_bind_dn(), self._password)
+            return session.search_s(
                 settings.CBASE_BASE_DN,
                 ldap.SCOPE_SUBTREE,
                 "memberOf=cn=crew,ou=groups,dc=c-base,dc=org",
-                None
+                attrlist=attributes,
             )
-            result_set = []
-            while True:
-                result_type, result_data = session.result(result_id, 0)
-                if not result_data:
-                    break
-                if result_type == ldap.RES_SEARCH_ENTRY:
-                    result_set.append(result_data)
+        finally:
+            session.unbind_s()
 
-            # list comprehension to get a list of user tupels in the
-            # format ("nickname", "nickname (real name)")
-            # Entries may lack attributes (e.g. no cn); one incomplete entry
-            # must not empty the whole list.
-            def first(attrs, name):
-                values = attrs.get(name)
-                return values[0].decode() if values else ''
+    def get_number_of_members(self):
+        """Count accounts without building and sorting the admin choices."""
+        try:
+            entries = self._crew_entries(['uid'])
+        except ldap.LDAPError:
+            LOGGER.warning('Could not load the member count')
+            return None
+        return sum(1 for dn, attrs in entries if dn and attrs.get('uid'))
 
-            userlist = []
-            for x in result_set:
-                attrs = x[0][1]
-                uid = first(attrs, 'uid')
-                if not uid:
-                    LOGGER.warning('LDAP entry without uid: %s', x[0][0])
-                    continue
-                userlist.append((uid, '%s (%s, %s)' % (
-                    uid, first(attrs, 'cn'), first(attrs, 'uidNumber'))))
-            return sorted(userlist)
-        except Exception:
+    def list_users(self):
+        """Return sorted (username, label) choices for the admin form."""
+        try:
+            entries = self._crew_entries(['uid', 'cn', 'uidNumber'])
+        except ldap.LDAPError:
             LOGGER.exception('list_users failed')
             return []
+
+        def first(attrs, name):
+            values = attrs.get(name)
+            return values[0].decode() if values else ''
+
+        userlist = []
+        for dn, attrs in entries:
+            if not dn:
+                continue
+            uid = first(attrs, 'uid')
+            if not uid:
+                LOGGER.warning('LDAP entry without uid: %s', dn)
+                continue
+            userlist.append((uid, '%s (%s, %s)' % (
+                uid, first(attrs, 'cn'), first(attrs, 'uidNumber'))))
+        return sorted(userlist)
 
 
 def get_ldap_admins():

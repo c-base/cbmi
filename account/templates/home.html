@@ -5,8 +5,10 @@
     <div class="row">
         <div class="col-12">
             <h2>{% trans "Welcome to the c-base member interface" %}</h2>
-            <p class="leas">{% blocktrans %}You are one of currently {{ number_of_members }}
+            {% if number_of_members is not None %}
+            <p class="lead">{% blocktrans %}You are one of currently {{ number_of_members }}
             c-base members.{% endblocktrans%}</p>
+            {% endif %}
             <p>{% blocktrans %}Here you can change some parameters of your
                 c-base member account.{% endblocktrans %}</p>
 
@@ -34,28 +36,6 @@
                 <li><span class="badge text-bg-info">{{ group }}</span></li>
                 {% endfor %}
             </ul>
-
-<!--
-            <h3>{% trans "Management information" %}</h3>
-            <table class="table table-condensed table-bordered table-hover">
-                <tr><td>{% trans "Crewname:" %}</td><td>{{ cteward.Crewname }}</td></tr>
-                <tr><td>{% trans "Membership Number:" %}</td><td>{{ cteward.Mitgliedsnummer }}</td></tr>
-                <tr><td>{% trans "Status:" %}</td><td>{{ cteward.Status }}</td></tr>
-                <tr>
-                  <td>{% trans "External e-mail address:" %}</td><td>{{ member.externalEmail }}</td>
-                  <td>
-                    <span class="text-body-secondary">{% blocktrans %}The external e-mail address is used by the
-                    board of c-base to reach you in cases where your c-base
-                    address (see above) is not working. To change your
-                    external e-mail address please contact the c-base board via {% endblocktrans %}
-                    (<a href="mailto:cash@c-base.org">cash@c-base.org</a>).</span>
-                  </td>
-                </tr>
-            </table>
-	    <a href="{% url "memberstatus" %}">{% trans "More" %}
-        </div>
-    </div>
--->
         </div>
     </div>
 {% endblock container %}
