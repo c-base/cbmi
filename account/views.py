@@ -6,6 +6,7 @@ import hashlib
 import logging
 import os
 
+import ldap
 import requests
 from django.conf import settings
 from django.contrib.auth import login, logout
@@ -34,11 +35,9 @@ def landingpage(request):
         return HttpResponseRedirect('/account')
     login_form = LoginForm()
     try:
-        # just in case the group hasn't yet been synced
-        # admins = Group.objects.filter(name__in=get_ldap_admins()).user_set.all()
         admins = get_ldap_admins()
-    except Exception:
-        # else provide an emtpy list
+    except ldap.LDAPError:
+        LOGGER.warning('Could not load LDAP admin contacts')
         admins = []
 
     # https://github.com/c-base/cbmi/issues/20
