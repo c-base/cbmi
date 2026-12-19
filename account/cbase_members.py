@@ -88,7 +88,7 @@ class MemberValues(object):
         :return:
         """
         if value is None:
-            self._new[key] = [None]
+            self._new.pop(key, None)
             return
 
         converted_value = value
@@ -104,36 +104,27 @@ class MemberValues(object):
         """
         Save the values back to the LDAP server.
         """
-        user_dn = "uid=%s,ou=crew,dc=c-base,dc=org" % self._username
-
-        session = ldap.initialize(settings.CBASE_LDAP_URL)
-        session.simple_bind_s(user_dn, self._password)
-
         mod_attrs = []
-        action = None
-        for new_key, new_value in self._new.items():
-            # Replace is the default.
-            action = ldap.MOD_REPLACE
-            if new_key not in self._old.keys():
-                action = ldap.MOD_ADD
-                mod_attrs.append((action, '%s' % new_key, new_value))
-                continue
-            if self._old.get(new_key, [None])[0] is not None \
-                    and new_value == [None]:
-                action = ldap.MOD_DELETE
-                mod_attrs.append((action, '%s' % new_key, []))
-                # Set the attribute and wait for the LDAP server to complete.
-                continue
-            if self._old.get(new_key, [None])[0] != new_value[0]:
-                action = ldap.MOD_REPLACE
-                mod_attrs.append((action, '%s' % new_key, new_value))
-                continue
+        for key in self._old.keys() - self._new.keys():
+            mod_attrs.append((ldap.MOD_DELETE, key, []))
+        for key, values in self._new.items():
+            if key not in self._old:
+                mod_attrs.append((ldap.MOD_ADD, key, values))
+            elif values != self._old[key]:
+                mod_attrs.append((ldap.MOD_REPLACE, key, values))
 
-        LOGGER.debug("action: %s modattrs: %s", action, mod_attrs)
-        result = session.modify_s(user_dn, mod_attrs)
-        LOGGER.debug("result is: %s", result)
-        session.unbind_s()
-        return result  # does not harm any1
+        if not mod_attrs:
+            return
+
+        user_dn = self._get_bind_dn()
+        session = ldap.initialize(settings.CBASE_LDAP_URL)
+        try:
+            session.simple_bind_s(user_dn, self._password)
+            result = session.modify_s(user_dn, mod_attrs)
+            self._old = copy.deepcopy(self._new)
+            return result
+        finally:
+            session.unbind_s()
 
     def change_password(self, new_password):
         """

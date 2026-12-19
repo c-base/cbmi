@@ -83,10 +83,11 @@ msgstr "Deine RFID"
 
 #: forms.py:145
 msgid ""
-"Find out your RFID by holding your RFID tag to the reader in the airlock."
+"Find out your RFID by holding your RFID tag to the reader in the airlock. "
+"Leave this field empty to remove your RFID."
 msgstr ""
-"Du kannst deine RFID herausfinden, in dem du eine nicht registrierte RFID-"
-"Karte an die Schleuse hältst."
+"Du kannst deine RFID herausfinden, indem du deine RFID-Karte an das Lesegerät "
+"in der Schleuse hältst. Lass dieses Feld leer, um deine RFID zu entfernen."
 
 #: forms.py:152
 msgid "Your SIP PIN"
