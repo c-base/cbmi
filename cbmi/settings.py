@@ -40,7 +40,9 @@ def _env(name, default=None):
 
 # Hostnames, keys and other installation-specific values live in .env in the
 # repository root (not in git), see .env.example.
-_load_dotenv(os.path.join(os.path.dirname(PROJECT_DIR), '.env'))
+_testing = os.environ.get('DJANGO_SETTINGS_MODULE') == 'cbmi.testing'
+if not _testing:
+    _load_dotenv(os.path.join(os.path.dirname(PROJECT_DIR), '.env'))
 
 DEBUG = True
 
@@ -103,13 +105,7 @@ STATIC_ROOT = ''
 STATIC_URL = '/static/'
 
 # Additional locations of static files
-STATICFILES_DIRS = (
-    # Put strings here, like "/home/html/static" or "C:/www/django/static".
-    # Always use forward slashes, even on Windows.
-    # Don't forget to use absolute paths, not relative paths.
-    '/home/cbmi/cbmi/static',
-    '/opt/cbmi/static',
-)
+STATICFILES_DIRS = (os.path.join(os.path.dirname(PROJECT_DIR), 'static'),)
 
 # List of finder classes that know how to find static files in
 # various locations.
@@ -279,7 +275,9 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 # LOCALE_PATHS =
 
-try:
-    from cbmi.local_settings import *
-except ImportError as e:
-    print('Unable to load local_settings.py:', e)
+if not _testing:
+    try:
+        from cbmi.local_settings import *
+    except ModuleNotFoundError as error:
+        if error.name != 'cbmi.local_settings':
+            raise
