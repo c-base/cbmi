@@ -9,7 +9,7 @@
             <div class="card card-body cbmi-form">
                 <h3>Login</h3>
 
-                <form action="/account/login/?next={{ redirect_to }}" method="post">
+                <form action="{% url 'cbase_auth_login' %}?next={{ redirect_to|urlencode }}" method="post">
                     {% csrf_token %}
                     {{ form|crispy }}
                     <button type="submit" class="btn btn-primary">{% trans "Login" %}</button>
